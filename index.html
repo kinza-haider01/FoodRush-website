@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodRush — Premium Food Delivery & Deals</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ================================================================
+           GLOBAL VARIABLES & STYLES
+           ================================================================ */
+        :root {
+            --orange: #FF6B35;
+            --orange-hover: #E85A24;
+            --bg-dark: #121214;
+            --bg-surface: #1A1A1E;
+            --bg-card: #222227;
+            --text-main: #EEEEEE;
+            --text-muted: #A0A0AB;
+            --border: #2E2E35;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Simple Bootstrap-like Grid System */
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -12px;
+        }
+        .col-sm-6, .col-lg-4, .col-xl-3 {
+            padding: 0 12px;
+            width: 100%;
+        }
+        @media (min-width: 576px) { .col-sm-6 { flex: 0 0 50%; max-width: 50%; } }
+        @media (min-width: 992px) { .col-lg-4 { flex: 0 0 33.3333%; max-width: 33.3333%; } }
+        @media (min-width: 1200px) { .col-xl-3 { flex: 0 0 25%; max-width: 25%; } }
+
+        /* Buttons & Utility Classes */
+        .btn-fr-primary {
+            background-color: var(--orange);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-fr-primary:hover { background-color: var(--orange-hover); }
+        .btn-fr-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-fr-secondary:hover { background-color: var(--bg-card); }
+        .badge-orange { background: rgba(255,107,53,0.15); color: var(--orange); font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; display: inline-block; }
+        .badge-mini { background: #333; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+        .text-muted { color: var(--text-muted); }
+        .dot { width: 4px; height: 4px; background: var(--text-muted); border-radius: 50%; margin: 0 6px; display: inline-block; vertical-align: middle; }
+        hr { border: 0; border-top: 1px solid var(--border); margin: 15px 0; }
+
+        /* Animations */
+        .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================================================================
+           NAVIGATION BAR
+           ================================================================ */
+        nav#main-nav {
+            background-color: transparent;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 70px;
+            z-index: 1000;
+            transition: background 0.3s, border 0.3s;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid transparent;
+        }
+        nav#main-nav.scrolled {
+            background-color: rgba(26, 26, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        .nav-logo { font-size: 24px; font-weight: 800; color: var(--orange); cursor: pointer; text-decoration: none; }
+        .nav-controls { display: flex; align-items: center; gap: 15px; }
+        .location-trigger { background: var(--bg-surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 20px; font-size: 13px; color: var(--text-main); cursor: pointer; }
+        .nav-auth-btn { background: var(--orange); border: none; color: white; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .nav-profile-btn { background: var(--border); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--orange); border: 2px solid var(--orange); cursor: pointer; }
+
+        /* ================================================================
+           HERO & SYSTEM PANELS
+           ================================================================ */
+        .hero-section { padding: 140px 0 60px 0; text-align: center; background: radial-gradient(circle at top, #2c1a15 0%, var(--bg-dark) 70%); }
+        .hero-title { font-size: 48px; font-weight: 800; margin-bottom: 15px; }
+        .search-wrapper { max-width: 600px; margin: 25px auto; position: relative; }
+        .search-input { width: 100%; padding: 15px 50px 15px 20px; border-radius: 30px; border: 1px solid var(--border); background: var(--bg-surface); color: white; font-size: 16px; }
+        .search-icon { position: absolute; right: 20px; top: 18px; color: var(--text-muted); }
+
+        /* GPS Box styling */
+        .gps-card-container { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 40px; text-align: left; }
+        .location-status-row { display: none; align-items: center; gap: 10px; background: rgba(34,197,94,0.1); border: 1px solid #22C55E; padding: 10px; border-radius: 6px; margin-top: 15px; font-size: 14px; }
+
+        /* Categories Scroller */
+        .category-scroller { display: flex; gap: 12px; overflow-x: auto; padding: 10px 0; margin-bottom: 30px; scrollbar-width: none; }
+        .cat-pill { background: var(--bg-surface); border: 1px solid var(--border); padding: 10px 20px; border-radius: 25px; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; transition: 0.2s; }
+        .cat-pill.active, .cat-pill:hover { background: var(--orange); border-color: var(--orange); color: white; }
+
+        /* Filter Tabs */
+        .filter-tabs-container { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 25px; gap: 20px; }
+        .filter-tab { padding: 10px 5px; color: var(--text-muted); cursor: pointer; font-weight: 600; position: relative; }
+        .filter-tab.active { color: var(--orange); }
+        .filter-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--orange); }
+
+        /* Deal Grid Cards */
+        .deal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; margin-bottom: 24px; position: relative; }
+        .deal-card:hover { transform: translateY(-4px); border-color: #444; }
+        .deal-card-img { height: 160px; background: #2e2e36; display: flex; align-items: center; justify-content: center; font-size: 64px; position: relative; }
+        .deal-fav-btn { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.5); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; transition: 0.2s; }
+        .deal-fav-btn.active { color: #EF4444; }
+        .deal-card-body { padding: 16px; }
+        .deal-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .deal-meta { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; margin-bottom: 8px; }
+        .deal-rating-row { display: flex; align-items: center; font-size: 13px; margin-bottom: 12px; }
+        .deal-price-row { display: flex; justify-content: space-between; align-items: center; }
+        .deal-price { font-size: 20px; font-weight: 800; color: var(--text-main); }
+        .deal-price-orig { font-size: 13px; color: var(--text-muted); text-decoration: line-through; margin-left: 6px; }
+        .add-to-cart-btn { background: var(--orange); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+
+        /* Layout No Results UI */
+        .no-results-card { display: none; text-align: center; padding: 40px; background: var(--bg-surface); border-radius: 12px; border: 1px solid var(--border); margin: 20px 0; }
+
+        /* ================================================================
+           TRENDING SLIDER BAR
+           ================================================================ */
+        .trending-section-title { font-size: 22px; font-weight: 700; margin: 40px 0 15px 0; display: flex; align-items: center; gap: 8px; }
+        .trending-scroller-container { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .trending-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 240px; display: flex; gap: 12px; cursor: pointer; transition: 0.2s; }
+        .trending-card:hover { border-color: var(--orange); background: var(--bg-card); }
+        .trending-card-img { font-size: 32px; background: var(--border); width: 55px; height: 55px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .trending-card-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .trending-card-name { font-weight: 700; font-size: 14px; }
+        .trending-card-rest { font-size: 12px; color: var(--text-muted); }
+        .trending-card-foot { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; font-weight: bold; }
+        .trending-rank { color: var(--orange); }
+
+        /* ================================================================
+           COMPARISON ENGINE & QR SYSTEM
+           ================================================================ */
+        .panel-split-layout { display: grid; grid-template-columns: 2.5fr 1fr; gap: 24px; margin-top: 40px; }
+        @media (max-width: 992px) { .panel-split-layout { grid-template-columns: 1fr; } }
+        
+        .engine-card-wrapper { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+        .filter-parameter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 15px; }
+        .fp-input-control { background: var(--bg-card); border: 1px solid var(--border); color: white; padding: 10px; border-radius: 6px; width: 100%; font-size: 13px; }
+        
+        .cuisine-chips-stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+        .cuisine-chip { background: var(--bg-card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; }
+        .cuisine-chip.active { background: var(--orange); border-color: var(--orange); }
+        
+        .compare-results-column { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .rest-compare-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: 0.2s; }
+        .rest-compare-card:hover { border-color: #555; }
+        .rcc-emoji { font-size: 36px; background: var(--bg-surface); width: 60px; height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .rcc-info { flex: 1; }
+        .rcc-name { font-size: 16px; font-weight: 700; }
+        .rcc-sub { font-size: 12px; color: var(--text-muted); margin-top: 20px; }
+        .rcc-tags { display: flex; gap: 6px; margin-top: 6px; }
+        .rcc-tag { background: var(--bg-surface); font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--text-muted); }
+        .rcc-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        .rcc-price { font-size: 18px; font-weight: 800; color: #fff; }
+        .rcc-delivery { font-size: 12px; color: var(--text-muted); }
+
+        /* QR Simulation module styles */
+        .qr-box-scanner { background: #000; border: 2px solid var(--border); width: 160px; height: 160px; margin: 20px auto; border-radius: 12px; position: relative; overflow: hidden; }
+        .qr-scan-line { position: absolute; height: 3px; left: 0; right: 0; background: var(--orange); animation: scanMotion 2.5s infinite linear; box-shadow: 0 0 8px var(--orange); }
+        @keyframes scanMotion { 0% { top: 0%; } 50% { top: 100%; } 100% { top: 0%; } }
+        .qr-result-box { background: rgba(34,197,94,0.1); border: 1px solid #22C55E; border-radius: 8px; padding: 12px; margin-top: 15px; display: none; align-items: center; gap: 10px; font-size: 13px; }
+
+        /* ================================================================
+           SHOPPING BASKET SIDE PANEL
+           ================================================================ */
+        .basket-sticky-container { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: sticky; top: 90px; }
+        .basket-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .order-mode-toggle { display: flex; background: var(--bg-card); padding: 4px; border-radius: 8px; margin-bottom: 20px; }
+        .order-mode-toggle button { flex: 1; background: transparent; border: none; color: var(--text-muted); padding: 8px; font-weight: 600; cursor: pointer; border-radius: 6px; }
+        .order-mode-toggle button.active { background: var(--orange); color: white; }
+        
+        .cart-item-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+        .ci-details { display: flex; align-items: center; gap: 8px; }
+        .ci-emoji { font-size: 20px; }
+        .ci-name { font-size: 13px; font-weight: 600; }
+        .ci-sub { font-size: 11px; color: var(--text-muted); }
+        .ci-actions { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+        .ci-actions button { background: var(--border); border: none; color: white; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; }
+        .ci-line-total { font-weight: 700; margin-left: 5px; }
+
+        .bill-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .bill-row.grand { font-size: 16px; font-weight: 800; color: #fff; margin-top: 10px; }
+
+        /* ================================================================
+           LIVE TRACKING SECTION
+           ================================================================ */
+        .live-tracking-section { display: none; background: #1a1a24; border: 1px solid #FF6B35; border-radius: 12px; padding: 24px; margin: 40px 0; }
+        .track-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .track-progress-bar-bg { background: #333; height: 8px; border-radius: 4px; overflow: hidden; margin: 15px 0; }
+        .track-progress-bar-fill { background: var(--orange); width: 10%; height: 100%; transition: width 0.5s ease; }
+
+        /* ================================================================
+           USER ACCOUNT DASHBOARD
+           ================================================================ */
+        .dashboard-wrapper { display: none; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-top: 40px; }
+        .dash-profile-banner { display: flex; align-items: center; gap: 20px; background: var(--bg-card); padding: 20px; border-radius: 10px; margin-bottom: 30px; }
+        .dash-avatar-circle { width: 70px; height: 70px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: white; }
+        
+        .dash-layout-grid { display: grid; grid-template-columns: 220px 1fr; gap: 30px; }
+        @media (max-width: 768px) { .dash-layout-grid { grid-template-columns: 1fr; } }
+        
+        .dash-sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+        .dash-nav-item { padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); cursor: pointer; font-weight: 600; text-align: left; }
+        .dash-nav-item.active, .dash-nav-item:hover { background: var(--orange); color: white; border-color: var(--orange); }
+        
+        .dash-panel { display: none; }
+        .dash-panel.active { display: block; }
+        
+        /* Table styles for history log */
+        .table-responsive { overflow-x: auto; margin-top: 15px; }
+        table.fr-data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        table.fr-data-table th, table.fr-data-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+        table.fr-data-table th { background: var(--bg-card); color: var(--text-muted); font-weight: 600; }
+        
+        .pill-status-paid { background: rgba(34,197,94,0.15); color: #22C55E; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+        .pill-status-refunded { background: rgba(160,160,171,0.15); color: var(--text-muted); padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+        
+        .dash-fav-item-card { display: flex; align-items: center; gap: 15px; background: var(--bg-card); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+        .dfi-emoji { font-size: 24px; }
+        .dfi-body { flex: 1; }
+        .dfi-title { font-weight: 700; font-size: 14px; }
+        .dfi-vendor { font-size: 12px; color: var(--text-muted); }
+        .btn-fav-remove { background: transparent; border: none; color: #EF4444; cursor: pointer; font-size: 16px; }
+
+        .dash-order-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid var(--orange); }
+        .dor-left { display: flex; align-items: center; gap: 12px; }
+        .dor-emoji { font-size: 24px; }
+        .dor-title { font-weight: 700; font-size: 14px; }
+        .dor-sub { font-size: 12px; color: var(--text-muted); }
+        .dor-right { text-align: right; }
+        .dor-price { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+
+        /* ================================================================
+           MODAL DIALOG FRAMEWORK ARCHITECTURE
+           ================================================================ */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+        .modal-overlay.open { display: flex; }
+        .modal-dialog { background: var(--bg-surface); border: 1px solid var(--border); width: 100%; max-width: 500px; border-radius: 12px; overflow: hidden; position: relative; }
+        .modal-dialog.large { max-width: 800px; }
+        
+        /* Modal Custom Header Banners */
+        .modal-header-banner { height: 140px; background: #2e2e36; display: flex; align-items: center; justify-content: center; font-size: 64px; position: relative; }
+        .modal-banner-emoji { font-size: 72px; }
+        .modal-close-btn { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.5); border: none; color: white; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+        .modal-close-btn.inverse { background: var(--border); color: var(--text-main); }
+        .modal-body-content { padding: 24px; }
+        
+        .modal-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .modal-main-title { font-size: 24px; font-weight: 800; }
+        .modal-restaurant-credit { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+        .modal-rating-strip { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 15px; }
+        .modal-description { font-size: 14px; color: #CCC; margin-bottom: 20px; }
+        
+        .modal-spec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 25px; text-align: center; }
+        .spec-cell { background: var(--bg-card); padding: 10px; border-radius: 6px; border: 1px solid var(--border); }
+        .spec-cell h5 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px; }
+        .spec-cell p { font-size: 14px; font-weight: 700; }
+        
+        .modal-action-footer { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 15px 24px; margin: 0 -24px -24px -24px; border-top: 1px solid var(--border); }
+        .modal-price-block { display: flex; flex-direction: column; }
+        .price-now { font-size: 24px; font-weight: 800; color: var(--text-main); line-height: 1; }
+        .price-was { font-size: 14px; color: var(--text-muted); text-decoration: line-through; }
+
+        /* Full Restaurant Digital Menu Layout */
+        .restaurant-profile-header { background: linear-gradient(135deg, #FF6B35 0%, #a83a14 100%); padding: 30px; display: flex; align-items: center; gap: 20px; position: relative; color: white; }
+        .profile-emoji { font-size: 54px; background: rgba(255,255,255,0.2); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .profile-meta-block h2 { font-size: 28px; font-weight: 800; }
+        .menu-list-section { padding: 24px; width: 100%; max-height: 450px; overflow-y: auto; }
+        .menu-items-vertical-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        .vertical-menu-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border); }
+        .vmr-left { display: flex; align-items: center; gap: 12px; }
+        .vmr-emoji { font-size: 24px; }
+        .vmr-title { font-weight: 700; font-size: 14px; }
+        .vmr-price { font-size: 13px; color: var(--orange); font-weight: 700; margin-top: 2px; }
+        .btn-add-circle { background: var(--orange); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* Wizard and Form elements */
+        .fr-form-group { margin-bottom: 15px; }
+        .fr-form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+        .fr-form-input { width: 100%; background: var(--bg-card); border: 1px solid var(--border); color: white; padding: 12px; border-radius: 6px; font-size: 14px; }
+        .wizard-buttons-row { display: flex; justify-content: space-between; margin-top: 25px; }
+        
+        .payment-methods-stack { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
+        .pay-option-card { background: var(--bg-card); border: 1px solid var(--border); padding: 15px; border-radius: 8px; display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        .pay-option-card.selected { border-color: var(--orange); background: rgba(255,107,53,0.05); }
+        .pay-option-card i { font-size: 24px; color: var(--orange); }
+        .order-bill-breakdown-box { background: var(--bg-card); border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-top: 15px; }
+        .order-bill-breakdown-box h5 { margin-bottom: 10px; color: var(--text-muted); }
+        .obb-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+        .obb-row.aggregate { font-size: 15px; font-weight: 800; color: white; }
+
+        /* Auth modal inner components */
+        .auth-tabs-row { display: flex; border-bottom: 1px solid var(--border); }
+        .auth-tab { flex: 1; padding: 15px; text-align: center; cursor: pointer; font-weight: bold; color: var(--text-muted); }
+        .auth-tab.active { color: var(--orange); border-bottom: 2px solid var(--orange); }
+        .social-auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn-social { background: var(--bg-card); border: 1px solid var(--border); color: white; padding: 10px; border-radius: 6px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* Toast notifications system layout */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast-notif { background: var(--bg-surface); border: 1px solid var(--border); color: white; padding: 14px 20px; border-radius: 8px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border-left: 4px solid var(--orange); animation: slideIn 0.3s ease; min-width: 280px; max-width: 380px; }
+        .toast-notif.hide { opacity: 0; transform: translateX(50px); transition: 0.4s; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- ================================================================
+       1. MAIN HEADER NAVIGATION BAR
+       ================================================================ -->
+    <nav id="main-nav">
+        <div class="container nav-container">
+            <a href="#" class="nav-logo" onclick="showSection('home')">Food<span style="color:white;">Rush</span></a>
+            
+            <div class="nav-controls">
+                <button class="location-trigger" onclick="scrollToSection('gps-locator-box')">
+                    <i class="fa-solid fa-location-dot" style="color:var(--orange);"></i> 
+                    <span id="nav-city-label">Select City</span>
+                </button>
+                
+                <div id="nav-profile-area">
+                    <button class="nav-auth-btn" onclick="openAuthModal()">Login / Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================================================================
+       2. HERO PROMOTIONAL BLOCK SECTION
+       ================================================================ -->
+    <header class="hero-section" id="hero">
+        <div class="container">
+            <h1 class="hero-title">Hungry? FoodRush <span style="color:var(--orange);">Delivers</span></h1>
+            <p class="text-muted" style="font-size:18px;">Get the best deals from localized culinary nodes down to your dining table footprint.</p>
+            
+            <div class="search-wrapper">
+                <input type="text" class="search-input" placeholder="Search dishes, dynamic cuisines, or signature restaurant names..." oninput="handleSearch(this.value)">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================================
+       3. CORE INTERACTIVE CONTEXT WORKING GRID
+       ================================================================ -->
+    <main class="container">
+        
+        <!-- GPS Detection Sub-Module Widget Box -->
+        <div class="gps-card-container reveal" id="gps-locator-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                <div>
+                    <h3><i class="fa-solid fa-crosshairs" style="color:var(--orange);"></i> Hyper-Local Delivery Validation</h3>
+                    <p class="text-muted" style="font-size:13px;">Synchronize local node catalog offerings directly via standard positioning telemetry.</p>
+                </div>
+                <button class="btn-fr-primary" id="gps-btn" onclick="detectGPS()">
+                    <i class="fa-solid fa-crosshairs" id="gps-icon"></i> <span id="gps-btn-text">Detect Location via GPS</span>
+                </button>
+            </div>
+            <div class="location-status-row" id="location-status">
+                <i class="fa-solid fa-circle-check" style="color:#22C55E; font-size:16px;"></i>
+                <span id="location-status-text" style="font-weight:600;"></span>
+            </div>
+        </div>
+
+        <!-- Hot Trending Horizontal Carousel Stream -->
+        <h3 class="trending-section-title">🔥 Real-Time Order Stream Trending</h3>
+        <div class="trending-scroller-container text-muted" id="trending-scroll">
+            <!-- Programmatic dynamic injections via js -->
+        </div>
+
+        <hr style="margin: 40px 0;">
+
+        <!-- Category Horizontal Micro Pills List Navigation -->
+        <div class="category-scroller" id="cat-scroll">
+            <!-- Script injected category filters tabs -->
+        </div>
+
+        <!-- Master Filter Tab Strips Options Layout -->
+        <div class="filter-tabs-container">
+            <div class="filter-tab active" onclick="setDealFilter('all', this)">All Campaign Offers</div>
+            <div class="filter-tab" onclick="setDealFilter('trending', this)">Top Critical Ratings (4.5+)</div>
+            <div class="filter-tab" onclick="setDealFilter('under500', this)">Budget Eats (Under Rs. 500)</div>
+            <div class="filter-tab" onclick="setDealFilter('desi', this)">Authentic Desi</div>
+            <div class="filter-tab" onclick="setDealFilter('drinks', this)">Beverage Coolers</div>
+        </div>
+
+        <!-- Dynamic Content Deals Listing Component System Layout Row -->
+        <p class="text-muted" id="deals-city-label" style="margin-bottom:15px; font-size:14px; font-weight:600;">Select your city to see local restaurant deals.</p>
+        
+        <div class="row" id="deals-grid">
+            <!-- Multi-card algorithmic layouts feed standard rendering engine here -->
+        </div>
+
+        <div class="no-results-card" id="no-results">
+            <i class="fa-solid fa-utensils" style="font-size:48px; color:var(--border); margin-bottom:15px;"></i>
+            <h4>No matching culinary nodes discovered.</h4>
+            <p class="text-muted">Modify active filters, query strings or check nearby geographical city nodes.</p>
+        </div>
+
+        <!-- ================================================================
+           4. LIVE TRACKING PANEL (CONDITIONAL RUNTIME FEEDBACK)
+           ================================================================ -->
+        <div class="live-tracking-section" id="live-tracking-panel-section">
+            <div class="track-header-row">
+                <div>
+                    <span id="track-status-badge" style="background:var(--orange); color:white; font-size:11px; font-weight:bold; padding:4px 10px; border-radius:20px; text-transform:uppercase;">Order Transmitted</span>
+                    <h3 style="margin-top:8px;" id="track-rest-name">Connecting Node...</h3>
+                    <p class="text-muted" id="track-items-summary" style="font-size:13px;"></p>
+                </div>
+                <i class="fa-solid fa-moped" style="font-size:36px; color:var(--orange);"></i>
+            </div>
+            <div class="track-progress-bar-bg">
+                <div class="track-progress-bar-fill" id="track-progress-bar-fill"></div>
+            </div>
+            <p id="track-status-desc" class="text-muted" style="font-size:13px;">Initializing delivery courier routing calculations. Please wait...</p>
+        </div>
+
+        <!-- ================================================================
+           5. COMPARISON SEARCH SYSTEM & QR DECODE PANEL LAYOUT
+           ================================================================ -->
+        <div class="panel-split-layout reveal">
+            
+            <!-- Comparison Framework Dashboard Engine Column -->
+            <div class="engine-card-wrapper">
+                <h4><i class="fa-solid fa-sliders" style="color:var(--orange);"></i> Cross-Vendor Parametric Filter Engine</h4>
+                <p class="text-muted" style="font-size:13px; margin-bottom:15px;">Isolate menu items across matrix profiles utilizing granular control weights.</p>
+                
+                <div class="filter-parameter-grid">
+                    <div>
+                        <label style="font-size:11px; font-weight:bold; color:var(--text-muted);">Target City Node</label>
+                        <select class="fp-input-control" id="fp-city" onchange="applyCompare()">
+                            <option value="">All Regions</option>
+                            <option value="Karachi">Karachi</option>
+                            <option value="Lahore">Lahore</option>
+                            <option value="Islamabad">Islamabad</option>
+                            <option value="Faisalabad">Faisalabad</option>
+                            <option value="Peshawar">Peshawar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; font-weight:bold; color:var(--text-muted);">Min Rating Threshold</label>
+                        <select class="fp-input-control" id="fp-rating" onchange="applyCompare()">
+                            <option value="0">Any Rating</option>
+                            <option value="4.5">★ 4.5 & Above</option>
+                            <option value="4.7">★ 4.7 Premium</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; font-weight:bold; color:var(--text-muted);">Sort Ordering Sequence</label>
+                        <select class="fp-input-control" id="fp-sort" onchange="applyCompare()">
+                            <option value="rating">Highest Star Rating</option>
+                            <option value="price_asc">Pricing Tier: Low to High</option>
+                            <option value="price_desc">Pricing Tier: High to Low</option>
+                            <option value="orders">Aggregate Order Volumes</option>
+                            <option value="delivery">Logistics Speed Velocity</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="cuisine-chips-stack" id="cuisine-chips">
+                    <!-- Dynamic cuisine subchips rendering context -->
+                </div>
+
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold; margin-bottom:5px;">
+                        <span>Maximum Budget Threshold</span>
+                        <span id="price-display" style="color:var(--orange);">Rs. 3,000</span>
+                    </div>
+                    <input type="range" id="fp-price" min="150" max="3000" step="50" value="3000" style="width:100%; accent-color:var(--orange);" oninput="updatePriceDisplay(this.value); applyCompare();">
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
+                    <span id="compare-count" style="font-size:13px; color:var(--text-muted);"></span>
+                    <button class="btn-fr-secondary" style="padding:6px 12px; font-size:12px;" onclick="resetCompare()">Clear Configuration Matrices</button>
+                </div>
+
+                <div class="compare-results-column" id="compare-results">
+                    <!-- Row injection container targeting comparisons elements -->
+                </div>
+                <div class="no-results-card" id="compare-no-results" style="padding:20px; margin-top:15px;">
+                    <p class="text-muted" style="font-size:13px;">No matrix intersections returned. Reset range parameters.</p>
+                </div>
+            </div>
+
+            <!-- Side Standalone Interactive Basket & QR Scanning Node -->
+            <div style="display:flex; flex-direction:column; gap:24px;">
+                
+                <!-- Quick Scanning Simulated QR Input Card Wrapper -->
+                <div class="basket-sticky-container" style="position:static; padding:16px;">
+                    <h5 style="margin-bottom:4px;"><i class="fa-solid fa-qrcode" style="color:var(--orange);"></i> In-Table Digital Scanner</h5>
+                    <p class="text-muted" style="font-size:11px; margin-between:10px;">At a partner franchise? Input QR identifier code for direct local access.</p>
+                    
+                    <div class="qr-box-scanner" id="qr-box">
+                        <!-- Matrix block configurations elements simulated inside js loop -->
+                    </div>
+                    
+                    <input type="text" id="qr-id-input" class="fp-input-control" style="text-align:center; font-weight:bold; letter-spacing:2px; text-transform:uppercase;" placeholder="e.g. FR-001" oninput="handleQRInput(this.value)">
+                    <button class="btn-fr-secondary" style="width:100%; padding:8px; font-size:12px; margin-top:8px; border-style:dashed;" onclick="simulateScan()">
+                        <i class="fa-solid fa-camera"></i> Simulate Live Optical Scan
+                    </button>
+
+                    <div class="qr-result-box" id="qr-result">
+                        <div style="flex:1;">
+                            <strong id="qr-status-title" style="color:#22C55E; font-size:13px;">Menu Unlocked</strong>
+                            <p id="qr-status-sub" class="text-muted" style="font-size:11px;"></p>
+                            <p id="qr-result-text" style="font-size:12px; margin-top:4px; color:#fff; display:none;"></p>
+                            <p id="qr-menu-desc" style="font-size:11px; display:none;"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PERSISTENT LIVE APPLICATION BASKET UNIT -->
+                <div class="basket-sticky-container" id="shopping-cart-sidebar">
+                    <div class="basket-header">
+                        <h4><i class="fa-solid fa-bag-shopping" style="color:var(--orange);"></i> Selected Basket</h4>
+                        <span id="cart-count-badge" style="background:var(--orange); font-size:11px; font-weight:bold; padding:2px 8px; border-radius:10px;">0</span>
+                    </div>
+
+                    <div class="order-mode-toggle">
+                        <button id="btn-mode-delivery" class="active" onclick="setOrderMode('delivery')">Delivery Route</button>
+                        <button id="btn-mode-pickup" onclick="setOrderMode('pickup')">Self Pickup</button>
+                    </div>
+
+                    <!-- Cart States Context Views -->
+                    <div id="cart-empty-view" style="text-align:center; padding:30px 10px; color:var(--text-muted);">
+                        <i class="fa-solid fa-basket-shopping" style="font-size:32px; margin-bottom:10px; color:var(--border);"></i>
+                        <p style="font-size:13px;">Your meal basket is currently empty. Add signature dishes to trigger checkout pipeline.</p>
+                    </div>
+
+                    <div id="cart-summary-view" style="display:none;">
+                        <div id="cart-items-list" style="max-height:240px; overflow-y:auto; margin-bottom:15px; padding-right:4px;">
+                            <!-- Individual elements injected at structural runtime iterations -->
+                        </div>
+                        
+                        <hr>
+                        <div class="bill-row"><span>Items Basket Subtotal</span><span id="cart-subtotal">Rs. 0</span></div>
+                        <div class="bill-row"><span>Logistics Transit Tariff</span><span id="cart-delivery-fee">Rs. 0</span></div>
+                        <div class="bill-row grand"><span>Aggregate Payable</span><span id="cart-grand-total">Rs. 0</span></div>
+                        
+                        <button class="btn-fr-primary" style="width:100%; margin-top:15px; padding:12px;" onclick="openCheckoutWizard()">
+                            Secure Checkout Verification <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================================================================
+           6. SECURE PERSONAL ACCOUNTS MANAGEMENT PANEL
+           ================================================================ -->
+        <section class="dashboard-wrapper reveal" id="dashboard-section">
+            <div class="dash-profile-banner">
+                <div class="dash-avatar-circle" id="dash-avatar">U</div>
+                <div>
+                    <h2 id="dash-name">User Account Account</h2>
+                    <p class="text-muted" id="dash-email" style="font-size:14px;"></p>
+                    <button class="btn-fr-secondary" style="padding:4px 12px; font-size:11px; margin-top:8px; border-color:#EF4444; color:#EF4444;" onclick="logout()">Sign Out of Account Session</button>
+                </div>
+            </div>
+
+            <div class="dash-layout-grid">
+                <aside class="dash-sidebar-nav">
+                    <button class="dash-nav-item active" onclick="showDashPanel('recent', this)"><i class="fa-solid fa-clock-rotate-left"></i> Track Live Orders</button>
+                    <button class="dash-nav-item" onclick="showDashPanel('favorites', this)"><i class="fa-solid fa-heart"></i> Favorite Selections</button>
+                    <button class="dash-nav-item" onclick="showDashPanel('payments', this)"><i class="fa-solid fa-receipt"></i> Transaction Ledger</button>
+                    <button class="dash-nav-item" onclick="showDashPanel('profile', this)"><i class="fa-solid fa-user-gear"></i> Profile Constraints</button>
+                </aside>
+
+                <div class="dash-content-pane">
+                    
+                    <!-- Panel 1: Recent orders tracking component context -->
+                    <div class="dash-panel active" id="panel-recent">
+                        <h4>Active Transit Metrics & Order Logs</h4>
+                        <div style="margin-top:15px;" id="dash-recent-orders-list">
+                            <!-- Injected order elements loop -->
+                        </div>
+                    </div>
+
+                    <!-- Panel 2: System structural favorites grid list -->
+                    <div class="dash-panel" id="panel-favorites">
+                        <h4>Saved Signature Delicacies Wishlist</h4>
+                        <div style="margin-top:15px;" id="dash-favorites-grid">
+                            <!-- Injected rows components -->
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: Accounting payments ledger data sheets data tables view -->
+                    <div class="dash-panel" id="panel-payments">
+                        <h4>Verified Complete Financial Settlement Accounts</h4>
+                        <div class="table-responsive">
+                            <table class="fr-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ref Invoice</th>
+                                        <th>Culinary Vendor</th>
+                                        <th>Inventory Bundle Items</th>
+                                        <th>Timestamp</th>
+                                        <th>Settled Value</th>
+                                        <th>Channel</th>
+                                        <th>Transaction Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-payments-tbody">
+                                    <!-- Populated programmatically inside runtime framework loop data inputs -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Panel 4: Profile internal credentials values parameters forms editor updates validation -->
+                    <div class="dash-panel" id="panel-profile">
+                        <h4>Update Account Profile Parameters</h4>
+                        <div style="margin-top:15px; display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                            <div class="fr-form-group">
+                                <label>Registered Full Structural Identity Name</label>
+                                <input type="text" id="prof-name" class="fr-form-input">
+                            </div>
+                            <div class="fr-form-group">
+                                <label>Secured Delivery Communication Email</label>
+                                <input type="email" id="prof-email" class="fr-form-input" disabled>
+                            </div>
+                        </div>
+                        <div class="fr-form-group">
+                            <label>Default Regional Coordinate Base City</label>
+                            <input type="text" id="prof-city" class="fr-form-input" disabled placeholder="No location synchronized.">
+                        </div>
+                        
+                        <hr>
+                        <h5>Submit Operational Node Platform Feedback</h5>
+                        <div class="fr-form-group" style="margin-top:10px;">
+                            <textarea id="dash-review-textarea" class="fr-form-input" rows="3" placeholder="Describe system responsiveness metrics or routing issues..."></textarea>
+                        </div>
+                        <button class="btn-fr-primary" onclick="submitFeedbackReview()">Transmit Feedback Matrix Log</button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="text-align:center; padding:40px 20px; color:var(--text-muted); font-size:13px; margin-top:8px; border-top:1px solid var(--border);">
+        <p>&copy; 2026 FoodRush Systems Inc. All processing pipelines secured under Web Architecture Assignment Guidelines.</p>
+    </footer>
+
+    <!-- ================================================================
+       7. GLOBAL SYSTEM DIALOG OVERLAYS & WIZARDS
+       ================================================================ -->
+    
+    <!-- AUTH MODAL LOGINS SIGNUP FORMS SYSTEM -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-dialog">
+            <div class="auth-tabs-row">
+                <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Account Sign In</div>
+                <div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Register Profile</div>
+            </div>
+            <button class="modal-close-btn inverse" style="top:10px; right:10px;" onclick="closeModal('auth-modal')">&times;</button>
+            
+            <div class="modal-body-content">
+                <!-- Inner block wrapper login system form structures -->
+                <div id="form-login">
+                    <div class="fr-form-group">
+                        <label>Secure Email Handle</label>
+                        <input type="email" id="login-email" class="fr-form-input" placeholder="user@domain.com">
+                    </div>
+                    <div class="fr-form-group">
+                        <label>Password Credentials Matrix</label>
+                        <input type="password" id="login-pass" class="fr-form-input" placeholder="••••••••">
+                    </div>
+                    <button class="btn-fr-primary" style="width:100%; padding:12px; margin-top:5px;" onclick="doLogin()">Authenticate Verification Entry</button>
+                </div>
+
+                <!-- Registration framework input elements fields container panel -->
+                <div id="form-signup" style="display:none;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="fr-form-group"><label>First Name</label><input type="text" id="su-fname" class="fr-form-input"></div>
+                        <div class="fr-form-group"><label>Last Name</label><input type="text" id="su-lname" class="fr-form-input"></div>
+                    </div>
+                    <div class="fr-form-group"><label>Secure Email</label><input type="email" id="su-email" class="fr-form-input"></div>
+                    <div class="fr-form-group"><label>Phone Routing Endpoint</label><input type="text" id="su-phone" class="fr-form-input" placeholder="+923..."></div>
+                    <div class="fr-form-group"><label>Passphrase Security Configuration</label><input type="password" id="su-pass" class="fr-form-input" placeholder="Min 8 structural characters"></div>
+                    <button class="btn-fr-primary" style="width:100%; padding:12px; margin-top:5px;" onclick="doSignup()">Create Registered Account Account Node</button>
+                </div>
+
+                <div style="text-align:center; position:relative; margin:20px 0;"><hr><span style="position:absolute; top:-10px; background:var(--bg-surface); padding:0 10px; font-size:11px; left:50%; transform:translateX(-50%); color:var(--text-muted);">OR ASSIGNMENT SIMULATION SINGLE TAP LINK</span></div>
+                
+                <div class="social-auth-grid">
+                    <button class="btn-social" onclick="socialLogin('google')"><i class="fa-brands fa-google" style="color:#EA4335;"></i> Google Node</button>
+                    <button class="btn-social" onclick="socialLogin('facebook')"><i class="fa-brands fa-facebook" style="color:#1877F2;"></i> Facebook Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GENERAL PLACEHOLDER TARGET FALLBACK ELEMENT ARCHITECTURE FOR MULTIPURPOSE INJECTIONS MODALS -->
+    <div class="modal-overlay" id="app-modal"></div>
+    <!-- RE-TARGETED SPECIFIC RUNTIME OVERLAYS ID ASSIGNMENTS MODALS FOR STANDALONE ISOLATION CHANNELS -->
+    <div class="modal-overlay" id="deal-detail-modal"></div>
+    <div class="modal-overlay" id="restaurant-detail-modal"></div>
+
+    <!-- SYSTEM MULTISTEP CHECKOUT SECURE ROUTING SYSTEM WIZARD OVERLAY -->
+    <div class="modal-overlay" id="checkout-wizard-modal">
+        <div class="modal-dialog">
+            <div style="background:var(--bg-card); padding:15px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <h4 style="font-weight:800; text-transform:uppercase; font-size:13px; letter-spacing:0.8px; color:var(--orange);">Secure Checkout Pipeline Wizard</h4>
+                <button class="modal-close-btn inverse" style="position:static; width:24px; height:24px; font-size:14px;" onclick="closeModal('checkout-wizard-modal')">&times;</button>
+            </div>
+            <div class="modal-body-content" id="checkout-wizard-body">
+                <!-- Runtime configuration step changes elements render systematically inside this block element container -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Runtime Global Fixed Toasts Alerts Queue Center Notification Wrapper Stack Element -->
+    <div id="toast-container"></div>
+
+    <!-- ================================================================
+       8. APPLICATION COMPLETE EXECUTION SCRIPTS ENGINE JAVASCRIPT
+       ================================================================ -->
+    <script>
+        /* ================================================================
+           MOCK DATA
+           ================================================================ */
+        const RESTAURANTS = [
+          { id: 1, name: "Kolachi Restaurant", city: "Karachi", cuisine: "Desi", emoji: "🍛",
+            rating: 4.8, reviews: 3420, deliveryTime: 28, deliveryFee: 50,
+            priceRange: "Rs. 600–1800", coords: { lat: 24.8607, lng: 67.0011 },
+            qrCode: "FR-001", description: "Iconic Karachi seafood & desi experience on the harbour.",
+            menu: [
+              { name: "Karachi Biryani", price: 450, emoji: "🍚", tag: "Bestseller" },
+              { name: "Prawn Karahi",    price: 1200, emoji: "🦐", tag: "Chef's Special" },
+              { name: "Seekh Kebab",    price: 680,  emoji: "🍢", tag: "Popular" },
+              { name: "Raita & Salad",  price: 120,  emoji: "🥗", tag: "" },
+            ]
+          },
+          { id: 2, name: "BurgerLab", city: "Karachi", cuisine: "Fast Food", emoji: "🍔",
+            rating: 4.6, reviews: 8900, deliveryTime: 20, deliveryFee: 40,
+            priceRange: "Rs. 400–1200", coords: { lat: 24.8800, lng: 67.0600 },
+            qrCode: "FR-002", description: "Smash burgers crafted with premium Angus beef & secret sauce.",
+            menu: [
+              { name: "Classic Smash",       price: 650,  emoji: "🍔", tag: "Bestseller" },
+              { name: "Double Smash Deluxe", price: 950,  emoji: "🍔", tag: "New" },
+              { name: "Loaded Fries",        price: 420,  emoji: "🍟", tag: "Popular" },
+              { name: "Milkshake",           price: 380,  emoji: "🥤", tag: "" },
+            ]
+          },
+          { id: 3, name: "Cafe Zouk", city: "Karachi", cuisine: "Continental", emoji: "☕",
+            rating: 4.7, reviews: 5200, deliveryTime: 35, deliveryFee: 80,
+            priceRange: "Rs. 800–2500", coords: { lat: 24.8455, lng: 67.0700 },
+            qrCode: "FR-003", description: "Upscale continental dining with panoramic sea views.",
+            menu: [
+              { name: "Pasta Aglio Olio", price: 890, emoji: "🍝", tag: "Bestseller" },
+              { name: "Grilled Salmon",   price: 1800, emoji: "🐟", tag: "Chef's Special" },
+              { name: "Tiramisu",         price: 550, emoji: "🍮", tag: "Popular" },
+              { name: "Cappuccino",       price: 380, emoji: "☕", tag: "" },
+            ]
+          },
+          { id: 4, name: "Haveli Restaurant", city: "Lahore", cuisine: "Desi", emoji: "🏛️",
+            rating: 4.9, reviews: 6100, deliveryTime: 30, deliveryFee: 60,
+            priceRange: "Rs. 500–2000", coords: { lat: 31.5497, lng: 74.3436 },
+            qrCode: "FR-004", description: "Heritage Pakistani cuisine in the heart of Walled City.",
+            menu: [
+              { name: "Lahori Chargha",  price: 1100, emoji: "🍗", tag: "Bestseller" },
+              { name: "Paya Soup",       price: 420,  emoji: "🍲", tag: "Traditional" },
+              { name: "Nihari",          price: 680,  emoji: "🥘", tag: "Morning Special" },
+              { name: "Tandoori Naan",   price: 60,   emoji: "🫓", tag: "" },
+            ]
+          },
+          { id: 5, name: "Andaaz Restaurant", city: "Lahore", cuisine: "BBQ", emoji: "🔥",
+            rating: 4.5, reviews: 4300, deliveryTime: 25, deliveryFee: 50,
+            priceRange: "Rs. 700–2200", coords: { lat: 31.5200, lng: 74.3800 },
+            qrCode: "FR-005", description: "Wood-fired BBQ, tikkas & boti in Lahore's finest grilling tradition.",
+            menu: [
+              { name: "Mix BBQ Platter",   price: 1400, emoji: "🔥", tag: "Bestseller" },
+              { name: "Mutton Tikka",      price: 950,  emoji: "🥩", tag: "Chef's Special" },
+              { name: "Chicken Malai",     price: 750,  emoji: "🍗", tag: "Popular" },
+              { name: "Roghni Naan",       price: 80,   emoji: "🫓", tag: "" },
+            ]
+          },
+          { id: 6, name: "Pizza Point", city: "Lahore", cuisine: "Pizza", emoji: "🍕",
+            rating: 4.3, reviews: 9800, deliveryTime: 22, deliveryFee: 40,
+            priceRange: "Rs. 400–1500", coords: { lat: 31.5600, lng: 74.3200 },
+            qrCode: "FR-006", description: "Pakistan's most-loved pizza chain with 50+ toppings.",
+            menu: [
+              { name: "Chicken Tikka Pizza", price: 890, emoji: "🍕", tag: "Bestseller" },
+              { name: "Margherita",          price: 650, emoji: "🍕", tag: "Classic" },
+              { name: "Garlic Bread",        price: 280, emoji: "🥖", tag: "Popular" },
+              { name: "Pepsi 1.5L",          price: 180, emoji: "🥤", tag: "" },
+            ]
+          },
+          { id: 7, name: "Monal Restaurant", city: "Islamabad", cuisine: "Desi", emoji: "🏔️",
+            rating: 4.8, reviews: 7700, deliveryTime: 40, deliveryFee: 100,
+            priceRange: "Rs. 800–3000", coords: { lat: 33.7294, lng: 73.0931 },
+            qrCode: "FR-007", description: "Breathtaking mountaintop dining with authentic Peshwari cuisine.",
+            menu: [
+              { name: "Kadhai Gosht",   price: 1200, emoji: "🍖", tag: "Bestseller" },
+              { name: "BBQ Platter",    price: 1800, emoji: "🔥", tag: "Popular" },
+              { name: "Namkeen Karahi", price: 950,  emoji: "🍲", tag: "Must Try" },
+              { name: "Kashmiri Chai",  price: 180,  emoji: "🍵", tag: "" },
+            ]
+          },
+          { id: 8, name: "Samarkand Restaurant", city: "Islamabad", cuisine: "Chinese", emoji: "🥢",
+            rating: 4.4, reviews: 3100, deliveryTime: 30, deliveryFee: 70,
+            priceRange: "Rs. 600–2000", coords: { lat: 33.6906, lng: 73.0551 },
+            qrCode: "FR-008", description: "Authentic Uzbek & Chinese cuisine in the diplomatic enclave.",
+            menu: [
+              { name: "Dim Sum Basket",   price: 650,  emoji: "🥟", tag: "Bestseller" },
+              { name: "Kung Pao Chicken", price: 850,  emoji: "🍗", tag: "Popular" },
+              { name: "Fried Rice Wok",   price: 580,  emoji: "🍳", tag: "" },
+              { name: "Mango Pudding",    price: 320,  emoji: "🍮", tag: "Dessert" },
+            ]
+          },
+          { id: 9, name: "Nihari Wala", city: "Faisalabad", cuisine: "Desi", emoji: "🥘",
+            rating: 4.6, reviews: 5500, deliveryTime: 20, deliveryFee: 30,
+            priceRange: "Rs. 200–800", coords: { lat: 31.4504, lng: 73.1350 },
+            qrCode: "FR-009", description: "Legendary Faisalabadi morning nihari since 1962 — now delivered.",
+            menu: [
+              { name: "Beef Nihari",     price: 380, emoji: "🥘", tag: "Bestseller" },
+              { name: "Halwa Puri",      price: 260, emoji: "🍩", tag: "Breakfast" },
+              { name: "Aloo Keema",      price: 320, emoji: "🍛", tag: "Popular" },
+              { name: "Lassi (500ml)",   price: 160, emoji: "🥛", tag: "Fresh" },
+            ]
+          },
+          { id: 10, name: "Khybari", city: "Peshawar", cuisine: "BBQ", emoji: "🌶️",
+            rating: 4.7, reviews: 4200, deliveryTime: 25, deliveryFee: 50,
+            priceRange: "Rs. 400–1400", coords: { lat: 34.0151, lng: 71.5249 },
+            qrCode: "FR-010", description: "Authentic Peshwari chapli kebab & namkeen karahi, right from Qissa Khwani.",
+            menu: [
+              { name: "Chapli Kebab",    price: 280, emoji: "🥩", tag: "Bestseller" },
+              { name: "Peshwari Karahi", price: 950, emoji: "🍲", tag: "Special" },
+              { name: "Shami Kebab",     price: 220, emoji: "🍢", tag: "Popular" },
+              { name: "Doodh Patti",     price: 80,  emoji: "🍵", tag: "" },
+            ]
+          },
+          { id: 11, name: "Cuckoo's Den", city: "Lahore", cuisine: "Continental", emoji: "🦚",
+            rating: 4.6, reviews: 3800, deliveryTime: 45, deliveryFee: 90,
+            priceRange: "Rs. 900–3000", coords: { lat: 31.5800, lng: 74.3100 },
+            qrCode: "FR-011", description: "Rooftop fine dining in the Walled City with heritage ambiance.",
+            menu: [
+              { name: "Mushroom Risotto", price: 1200, emoji: "🍄", tag: "Bestseller" },
+              { name: "Steak au Poivre",  price: 2200, emoji: "🥩", tag: "Premium" },
+              { name: "Caesar Salad",     price: 680,  emoji: "🥗", tag: "Healthy" },
+              { name: "Crème Brûlée",    price: 480,  emoji: "🍮", tag: "Dessert" },
+            ]
+          },
+          { id: 12, name: "Roll Maal", city: "Karachi", cuisine: "Fast Food", emoji: "🌯",
+            rating: 4.2, reviews: 12000, deliveryTime: 15, deliveryFee: 30,
+            priceRange: "Rs. 150–600", coords: { lat: 24.8900, lng: 67.0300 },
+            qrCode: "FR-012", description: "Fastest rolls & wraps in Karachi — 15 minutes or free.",
+            menu: [
+              { name: "Chicken Roll",      price: 280, emoji: "🌯", tag: "Bestseller" },
+              { name: "Beef Seekh Roll",   price: 320, emoji: "🌯", tag: "Popular" },
+              { name: "Fries & Sauce",     price: 180, emoji: "🍟", tag: "" },
+              { name: "Rooh Afza Shake",   price: 150, emoji: "🥤", tag: "Cool" },
+            ]
+          },
+        ];
+
+        const MOCK_PAYMENTS = [
+          { id: "FR-8821", restaurant: "BurgerLab", items: "Classic Smash × 2", date: "15 Jan 2025", amount: "Rs. 1,390", method: "COD", status: "paid" },
+          { id: "FR-8654", restaurant: "Pizza Point", items: "Chicken Tikka Pizza", date: "10 Jan 2025", amount: "Rs. 930", method: "Card", status: "paid" },
+          { id: "FR-8390", restaurant: "Haveli Restaurant", items: "Lahori Chargha + Naan", date: "2 Jan 2025", amount: "Rs. 1,220", method: "COD", status: "paid" },
+          { id: "FR-8210", restaurant: "Kolachi Restaurant", items: "Prawn Karahi", date: "28 Dec 2024", amount: "Rs. 1,310", method: "Card", status: "paid" },
+          { id: "FR-7985", restaurant: "Monal Restaurant", items: "BBQ Platter", date: "20 Dec 2024", amount: "Rs. 1,980", method: "COD", status: "refunded" },
+          { id: "FR-7744", restaurant: "Roll Maal", items: "Chicken Roll × 3", date: "12 Dec 2024", amount: "Rs. 870", method: "COD", status: "paid" },
+          { id: "FR-7610", restaurant: "Cafe Zouk", items: "Pasta + Cappuccino", date: "5 Dec 2024", amount: "Rs. 1,350", method: "Card", status: "paid" },
+        ];
+
+        const MOCK_RECENT = [
+          { emoji: "🍔", name: "Classic Smash × 2", restaurant: "BurgerLab", date: "15 Jan 2025 · 7:45 PM", total: "Rs. 1,390", status: "delivered" },
+          { emoji: "🍕", name: "Chicken Tikka Pizza", restaurant: "Pizza Point", date: "10 Jan 2025 · 8:12 PM", total: "Rs. 930", status: "delivered" },
+          { emoji: "🍗", name: "Lahori Chargha", restaurant: "Haveli Restaurant", date: "2 Jan 2025 · 1:30 PM", total: "Rs. 1,220", status: "delivered" },
+          { emoji: "🦐", name: "Prawn Karahi", restaurant: "Kolachi Restaurant", date: "28 Dec 2024 · 8:00 PM", total: "Rs. 1,310", status: "delivered" },
+          { emoji: "🔥", name: "BBQ Platter", restaurant: "Monal Restaurant", date: "20 Dec 2024 · 7:00 PM", total: "Rs. 1,980", status: "cancelled" },
+        ];
+
+        const CATEGORIES = [
+          { label: "All", emoji: "🍽️" },
+          { label: "Desi",       emoji: "🍛" },
+          { label: "Fast Food",  emoji: "🍔" },
+          { label: "Pizza",      emoji: "🍕" },
+          { label: "BBQ",        emoji: "🔥" },
+          { label: "Chinese",    emoji: "🥢" },
+          { label: "Continental",emoji: "🍝" },
+          { label: "Drinks",     emoji: "🥤" },
+        ];
+
+        const CUISINES_FOR_FILTER = ["All","Desi","Fast Food","Pizza","BBQ","Chinese","Continental","Seafood","Breakfast"];
+
+        /* ================================================================
+           APP STATE
+           ================================================================ */
+        const state = {
+          user: null,
+          selectedCity: "",
+          activeCategory: "All",
+          dealFilter: "all",
+          searchQuery: "",
+          cart: [],              // { id, name, price, qty, emoji, restaurant }
+          orderMode: "delivery",
+          payMethod: "cod",
+          checkoutStep: 1,
+          checkoutRating: 0,
+          favorites: [],         // deal IDs
+          compareFilter: { city:"", cuisine:"All", maxPrice:3000, minRating:0, sort:"rating" },
+          currentCheckoutRestaurant: null,
+          trackingInterval: null,
+          trackingProgress: 40,
+          qrLockedRestaurant: null,
+          restaurantRatings: {}, // id -> { count, avg }
+        };
+
+        /* ================================================================
+           INIT
+           ================================================================ */
+        document.addEventListener("DOMContentLoaded", () => {
+          renderCategories();
+          renderDeals();
+          renderTrending();
+          renderCuisineChips();
+          applyCompare();
+          renderQRBox();
+          setupScrollReveal();
+          setupNavScroll();
+          // Restore login from session
+          const savedUser = sessionStorage.getItem("fr_user");
+          if (savedUser) loginUser(JSON.parse(savedUser), false);
+        });
+
+        /* ================================================================
+           UTILITIES
+           ================================================================ */
+        function showToast(message, type = "info") {
+          const icons = { success:"fa-circle-check", error:"fa-circle-xmark", info:"fa-circle-info", cart:"fa-bag-shopping" };
+          const colors = { success:"#22C55E", error:"#EF4444", info:"var(--orange)", cart:"var(--orange)" };
+          const icon = icons[type] || icons.info;
+          const color = colors[type] || colors.info;
+          const cont = document.getElementById("toast-container");
+          const el = document.createElement("div");
+          el.className = "toast-notif";
+          el.innerHTML = `<i class="fa-solid ${icon} t-icon" style="color:${color};"></i><span>${message}</span>`;
+          cont.appendChild(el);
+          setTimeout(() => { el.classList.add("hide"); setTimeout(() => el.remove(), 400); }, 3500);
+        }
+
+        function openModal(id) {
+          document.getElementById(id).classList.add("open");
+          document.body.style.overflow = "hidden";
+        }
+        function closeModal(id) {
+          document.getElementById(id).classList.remove("open");
+          document.body.style.overflow = "";
+        }
+
+        function starsHTML(rating, size = "star-xs") {
+          let html = `<div class="inline-rating">`;
+          for (let i = 1; i <= 5; i++) {
+            html += `<i class="${i <= Math.round(rating) ? "fa-solid" : "fa-regular"} fa-star star-filled" style="font-size:${size === "star-xs" ? "12px" : "14px"};color:#F59E0B;"></i>`;
+          }
+          html += `<span class="rating-val" style="margin-left:4px;">${Number(rating).toFixed(1)}</span></div>`;
+          return html;
+        }
+
+        function formatPrice(n) { return "Rs. " + n.toLocaleString("en-PK"); }
+
+        function getRestaurantRating(id) {
+          const base = RESTAURANTS.find(r => r.id === id)?.rating || 4.5;
+          const updates = state.restaurantRatings[id];
+          if (!updates) return base;
+          return ((base * 100 + updates.avg * updates.count) / (100 + updates.count)).toFixed(1) * 1;
+        }
+
+        /* ================================================================
+           NAVIGATION & SCROLL
+           ================================================================ */
+        function setupNavScroll() {
+          window.addEventListener("scroll", () => {
+            const nav = document.getElementById("main-nav");
+            if (window.scrollY > 60) nav.classList.add("scrolled");
+            else nav.classList.remove("scrolled");
+          });
+        }
+
+        function scrollToSection(id) {
+          document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function setupScrollReveal() {
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+          }, { threshold: 0.12 });
+          document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+        }
+
+        /* ================================================================
+           AUTHENTICATION
+           ================================================================ */
+        function openAuthModal() { openModal("auth-modal"); switchAuthTab("login"); }
+
+        function switchAuthTab(tab) {
+          document.getElementById("form-login").style.display = tab === "login" ? "block" : "none";
+          document.getElementById("form-signup").style.display = tab === "signup" ? "block" : "none";
+          document.getElementById("tab-login").classList.toggle("active", tab === "login");
+          document.getElementById("tab-signup").classList.toggle("active", tab === "signup");
+        }
+
+        function doLogin() {
+          const email = document.getElementById("login-email").value.trim();
+          const pass  = document.getElementById("login-pass").value.trim();
+          if (!email || !pass) { showToast("Please enter your email and password.", "error"); return; }
+          const namePart = email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+          loginUser({ name: namePart, email }, true);
+        }
+
+        function doSignup() {
+          const fname = document.getElementById("su-fname").value.trim();
+          const lname = document.getElementById("su-lname").value.trim();
+          const email = document.getElementById("su-email").value.trim();
+          const phone = document.getElementById("su-phone").value.trim();
+          const pass  = document.getElementById("su-pass").value.trim();
+          if (!fname || !email || !pass) { showToast("Please fill all required fields.", "error"); return; }
+          if (pass.length < 8) { showToast("Password must be at least 8 characters.", "error"); return; }
+          loginUser({ name: `${fname} ${lname}`.trim(), email, phone }, true);
+        }
+
+        function socialLogin(provider) {
+          const mockNames = { google: "Google User", facebook: "Facebook User" };
+          const mockEmails = { google: "user@gmail.com", facebook: "user@facebook.com" };
+          loginUser({ name: mockNames[provider], email: mockEmails[provider] }, true);
+        }
+
+        function loginUser(user, notify = true) {
+          state.user = user;
+          sessionStorage.setItem("fr_user", JSON.stringify(user));
+          // Update nav
+          const initials = user.name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0,2);
+          document.getElementById("nav-profile-area").innerHTML =
+            `<div class="nav-profile-btn" onclick="showSection('dashboard')" title="My Account">${initials}</div>`;
+          // Update dashboard
+          document.getElementById("dash-avatar").textContent = initials;
+          document.getElementById("dash-name").textContent = user.name;
+          document.getElementById("dash-email").textContent = user.email;
+          document.getElementById("prof-name").value = user.name;
+          document.getElementById("prof-email").value = user.email;
+          closeModal("auth-modal");
+          if (notify) showToast(`Welcome back, ${user.name.split(" ")[0]}! 👋`, "success");
+          renderPaymentsTable();
+          renderFavorites();
+          renderRecentOrders();
+        }
+
+        function logout() {
+          state.user = null;
+          sessionStorage.removeItem("fr_user");
+          document.getElementById("nav-profile-area").innerHTML =
+            `<button class="nav-auth-btn" onclick="openAuthModal()">Login / Sign Up</button>`;
+          showSection("home");
+          showToast("Logged out successfully.", "info");
+        }
+
+        function showSection(section) {
+          const dash = document.getElementById("dashboard-section");
+          if (section === "dashboard") {
+            if (!state.user) { openAuthModal(); return; }
+            dash.style.display = "block";
+            dash.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            scrollToSection("hero");
+          }
+        }
+
+        function showDashPanel(panel, el) {
+          document.querySelectorAll(".dash-panel").forEach(p => p.classList.remove("active"));
+          document.querySelectorAll(".dash-nav-item").forEach(i => i.classList.remove("active"));
+          document.getElementById(`panel-${panel}`)?.classList.add("active");
+          el?.classList.add("active");
+          if (panel === "favorites") renderFavorites();
+          if (panel === "recent") renderRecentOrders();
+          if (panel === "payments") renderPaymentsTable();
+        }
+
+        function saveProfile() { showToast("Profile updated successfully! ✅", "success"); }
+
+        /* ================================================================
+           LOCATION / GPS
+           ================================================================ */
+        function detectGPS() {
+          const btn = document.getElementById("gps-btn");
+          const icon = document.getElementById("gps-icon");
+          const text = document.getElementById("gps-btn-text");
+          const statusEl = document.getElementById("location-status");
+          const statusText = document.getElementById("location-status-text");
+
+          icon.className = "fa-solid fa-circle-notch fa-spin";
+          text.textContent = "Detecting location…";
+          btn.disabled = true;
+
+          // Simulate GPS detection delay
+          setTimeout(() => {
+            const detectedCity = "Faisalabad";
+            setCity(detectedCity);
+            statusText.textContent = `📍 Location detected: ${detectedCity} (31.4504°N, 73.1350°E)`;
+            statusEl.style.display = "flex";
+            icon.className = "fa-solid fa-crosshairs";
+            text.textContent = "GPS Detected: " + detectedCity;
+            btn.disabled = false;
+            showToast(`📍 Location detected: ${detectedCity}`, "success");
+          }, 2000);
+        }
+
+        function setCity(city) {
+          state.selectedCity = city;
+          document.getElementById("nav-city-label").textContent = city || "Select City";
+          document.getElementById("deals-city-label").textContent =
+            city ? `Showing deals in ${city} — ${RESTAURANTS.filter(r=>r.city===city).length} restaurants available.`
+                 : "Select your city to see local restaurant deals.";
+          document.getElementById("fp-city").value = city;
+          if (document.getElementById("prof-city")) document.getElementById("prof-city").value = city;
+          renderDeals();
+          applyCompare();
+        }
+
+        /* ================================================================
+           CATEGORIES
+           ================================================================ */
+        function renderCategories() {
+          const scroll = document.getElementById("cat-scroll");
+          scroll.innerHTML = CATEGORIES.map(c =>
+            `<div class="cat-pill ${c.label === state.activeCategory ? "active" : ""}" onclick="setCategory('${c.label}', this)">
+               <span class="cat-emoji">${c.emoji}</span> ${c.label}
+             </div>`
+          ).join("");
+        }
+
+        function setCategory(label, el) {
+          state.activeCategory = label;
+          document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+          el.classList.add("active");
+          renderDeals();
+        }
+
+        /* ================================================================
+           DEALS / NEWS FEED
+           ================================================================ */
+        function renderDeals() {
+          const grid = document.getElementById("deals-grid");
+          const noResults = document.getElementById("no-results");
+          let list = getFilteredDeals();
+
+          if (!list.length) {
+            grid.innerHTML = "";
+            noResults.style.display = "block";
+            return;
+          }
+          noResults.style.display = "none";
+
+          grid.innerHTML = list.map(r => r.menu.map((item, idx) => {
+            const dealId = `${r.id}-${idx}`;
+            const isFav = state.favorites.includes(dealId);
+            const rating = getRestaurantRating(r.id);
+            const origPrice = Math.round(item.price * 1.15);
+            return `
+            <div class="col-sm-6 col-lg-4 col-xl-3 fade-in" style="animation-delay:${idx * 0.06}s">
+              <div class="deal-card" onclick="openDealModal('${r.id}', ${idx})">
+                <div class="deal-card-img">
+                  <span class="deal-emoji">${item.emoji}</span>
+                  <div class="deal-badge-wrap">
+                    ${item.tag ? `<span class="badge-orange" style="position:absolute; top:12px; left:12px;">${item.tag}</span>` : ""}
+                  </div>
+                  <div class="deal-fav-btn ${isFav ? "active" : ""}" onclick="event.stopPropagation(); toggleFav('${dealId}', this)" title="Save to favourites">
+                    <i class="${isFav ? "fa-solid" : "fa-regular"} fa-heart"></i>
+                  </div>
+                </div>
+                <div class="deal-card-body">
+                  <div class="deal-name">${item.name}</div>
+                  <div class="deal-meta">
+                    <span>${r.name}</span><div class="dot"></div>
+                    <span>${r.city}</span><div class="dot"></div>
+                    <span>${r.cuisine}</span>
+                  </div>
+                  <div class="deal-rating-row">
+                    ${starsHTML(rating, "star-xs")}
+                    <span class="deal-rating-count" style="margin-left:4px; font-size:12px; color:var(--text-muted);">(${r.reviews.toLocaleString()})</span>
+                    <span style="margin-left:auto;font-size:12px;color:var(--text-muted);"><i class="fa-solid fa-clock" style="color:var(--orange);"></i> ${r.deliveryTime} min</span>
+                  </div>
+                  <div class="deal-price-row">
+                    <div>
+                      <span class="deal-price">${formatPrice(item.price)}</span>
+                      <span class="deal-price-orig">${formatPrice(origPrice)}</span>
+                    </div>
+                    <div class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart({id:${r.id}, name:'${item.name.replace(/'/g,"\\'")}', price:${item.price}, emoji:'${item.emoji}', restaurant:'${r.name.replace(/'/g,"\\'")}'})" title="Add to cart">
+                      <i class="fa-solid fa-plus"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join("")).join("");
+        }
+
+        function getFilteredDeals() {
+          let list = [...RESTAURANTS];
+          if (state.selectedCity) list = list.filter(r => r.city === state.selectedCity);
+          if (state.activeCategory !== "All") list = list.filter(r => r.cuisine === state.activeCategory);
+          if (state.searchQuery) {
+            const q = state.searchQuery.toLowerCase();
+            list = list.filter(r =>
+              r.name.toLowerCase().includes(q) ||
+              r.cuisine.toLowerCase().includes(q) ||
+              r.menu.some(m => m.name.toLowerCase().includes(q))
+            );
+          }
+          if (state.dealFilter === "trending") list = list.filter(r => r.rating >= 4.5);
+          if (state.dealFilter === "under500") list = list.filter(r => r.menu.some(m => m.price < 500));
+          if (state.dealFilter === "fastfood") list = list.filter(r => r.cuisine === "Fast Food");
+          if (state.dealFilter === "desi") list = list.filter(r => r.cuisine === "Desi");
+          if (state.dealFilter === "drinks") {
+            list = list.filter(r => r.menu.some(m => ["🥤","🍵","☕","🥛","🍶"].includes(m.emoji)));
+          }
+          return list;
+        }
+
+        function setDealFilter(filter, el) {
+          state.dealFilter = filter;
+          document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));
+          el.classList.add("active");
+          renderDeals();
+        }
+
+        function handleSearch(q) {
+          state.searchQuery = q.trim();
+          renderDeals();
+        }
+
+        /* ================================================================
+           TRENDING SECTION
+           ================================================================ */
+        function renderTrending() {
+          const sorted = [...RESTAURANTS].sort((a,b) => b.reviews - a.reviews).slice(0, 10);
+          const scroll = document.getElementById("trending-scroll");
+          scroll.innerHTML = sorted.map((r, i) => {
+            const topItem = r.menu[0];
+            const ordersK = (r.reviews / 4.2).toFixed(1);
+            return `
+            <div class="trending-card" onclick="addToCart({id:${r.id}, name:'${topItem.name.replace(/'/g,"\\'")}', price:${topItem.price}, emoji:'${topItem.emoji}', restaurant:'${r.name.replace(/'/g,"\\'")}'})">
+              <div class="trending-card-img">${topItem.emoji}</div>
+              <div class="trending-card-body">
+                <div class="trending-card-name">${topItem.name}</div>
+                <div class="trending-card-rest">${r.name} · ${r.city}</div>
+                <div class="trending-card-foot">
+                  <div class="trending-rank">🔥 #${i+1}</div>
+                  <div class="trending-orders">${ordersK}k orders</div>
+                </div>
+              </div>
+            </div>`;
+          }).join("");
+        }
+
+        /* ================================================================
+           COMPARISON PANEL
+           ================================================================ */
+        function renderCuisineChips() {
+          const cont = document.getElementById("cuisine-chips");
+          cont.innerHTML = CUISINES_FOR_FILTER.map(c =>
+            `<div class="cuisine-chip ${c === "All" ? "active" : ""}" onclick="setCompareCuisine('${c}', this)">${c}</div>`
+          ).join("");
+        }
+
+        function setCompareCuisine(c, el) {
+          state.compareFilter.cuisine = c;
+          document.querySelectorAll(".cuisine-chip").forEach(ch => ch.classList.remove("active"));
+          el.classList.add("active");
+          applyCompare();
+        }
+
+        function updatePriceDisplay(val) {
+          state.compareFilter.maxPrice = parseInt(val);
+          document.getElementById("price-display").textContent = formatPrice(val);
+        }
+
+        function applyCompare() {
+          const f = state.compareFilter;
+          f.city = document.getElementById("fp-city").value;
+          f.minRating = parseFloat(document.getElementById("fp-rating").value) || 0;
+          f.sort = document.getElementById("fp-sort").value;
+
+          let list = [...RESTAURANTS];
+          if (f.city) list = list.filter(r => r.city === f.city);
+          if (f.cuisine && f.cuisine !== "All") list = list.filter(r => r.cuisine === f.cuisine);
+          list = list.filter(r => r.menu.some(m => m.price <= f.maxPrice));
+          list = list.filter(r => getRestaurantRating(r.id) >= f.minRating);
+
+          if (f.sort === "rating") list.sort((a,b) => getRestaurantRating(b.id) - getRestaurantRating(a.id));
+          else if (f.sort === "price_asc") list.sort((a,b) => Math.min(...a.menu.map(m=>m.price)) - Math.min(...b.menu.map(m=>m.price)));
+          else if (f.sort === "price_desc") list.sort((a,b) => Math.max(...b.menu.map(m=>m.price)) - Math.max(...a.menu.map(m=>m.price)));
+          else if (f.sort === "orders") list.sort((a,b) => b.reviews - a.reviews);
+          else if (f.sort === "delivery") list.sort((a,b) => a.deliveryTime - b.deliveryTime);
+
+          const results = document.getElementById("compare-results");
+          const noRes = document.getElementById("compare-no-results");
+          document.getElementById("compare-count").innerHTML = `Showing <strong>${list.length}</strong> results`;
+
+          if (!list.length) { results.innerHTML = ""; noRes.style.display = "block"; return; }
+          noRes.style.display = "none";
+
+          results.innerHTML = list.map(r => {
+            const lowestPrice = Math.min(...r.menu.map(m => m.price));
+            const rating = getRestaurantRating(r.id);
+            return `
+            <div class="rest-compare-card" onclick="openRestaurantModal(${r.id})">
+              <div class="rcc-emoji">${r.emoji}</div>
+              <div class="rcc-info">
+                <div class="rcc-name">${r.name}</div>
+                <div class="rcc-sub">${r.cuisine} · ${r.city} · ${r.deliveryTime} min</div>
+                <div class="rcc-tags">
+                  ${r.menu.slice(0,3).map(m=>`<span class="rcc-tag">${m.name}</span>`).join("")}
+                </div>
+                <div style="margin-top:8px;">${starsHTML(rating)}</div>
+              </div>
+              <div class="rcc-right">
+                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">From</div>
+                <div class="rcc-price">${formatPrice(lowestPrice)}</div>
+                <div class="rcc-delivery"><i class="fa-solid fa-clock" style="color:var(--orange);"></i> ${r.deliveryTime} min</div>
+                <button class="btn-fr-primary" style="padding:8px 18px;font-size:13px;" onclick="event.stopPropagation();addToCart({id:${r.id},name:'${r.menu[0].name.replace(/'/g,"\\'")}',price:${r.menu[0].price},emoji:'${r.menu[0].emoji}',restaurant:'${r.name.replace(/'/g,"\\'")}'})" >Add</button>
+              </div>
+            </div>`;
+          }).join("");
+        }
+
+        function resetCompare() {
+          document.getElementById("fp-city").value = "";
+          document.getElementById("fp-rating").value = "0";
+          document.getElementById("fp-sort").value = "rating";
+          document.getElementById("fp-price").value = 3000;
+          document.getElementById("price-display").textContent = "Rs. 3,000";
+          state.compareFilter = { city:"", cuisine:"All", maxPrice:3000, minRating:0, sort:"rating" };
+          document.querySelectorAll(".cuisine-chip").forEach((c,i) => c.classList.toggle("active", i===0));
+          applyCompare();
+        }
+
+        /* ================================================================
+           QR CODE SIMULATION
+           ================================================================ */
+        function renderQRBox() {
+          const box = document.getElementById("qr-box");
+          const pattern = "110101001011101010010111011010100101110101001010101";
+          let html = "";
+          for (let i = 0; i < 49; i++) {
+            html += `<div style="width:100%;aspect-ratio:1;border-radius:2px;background:${pattern[i]==="1"?"#fff":"transparent"};"></div>`;
+          }
+          box.innerHTML = `<div style="position:absolute;inset:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;">${html}</div>`;
+          box.innerHTML += `<div class="qr-scan-line" id="qr-scan-line"></div>`;
+        }
+
+        function handleQRInput(val) {
+          const clean = val.toUpperCase().trim();
+          if (clean.length >= 4) { 
+            const r = RESTAURANTS.find(rest => rest.qrCode === clean);
+            if (r) lockQRRestaurant(r);
+          }
+        }
+
+        function simulateScan() {
+          const r = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)];
+          document.getElementById("qr-id-input").value = r.qrCode;
+          lockQRRestaurant(r);
+        }
+
+        function lockQRRestaurant(r) {
+          state.qrLockedRestaurant = r;
+          const statusTitle = document.getElementById("qr-status-title");
+          const statusSub = document.getElementById("qr-status-sub");
+          const result = document.getElementById("qr-result");
+          
+          statusTitle.textContent = `✅ ${r.name}`;
+          statusSub.textContent = `GPS Connected · ${r.city}`;
+          result.style.display = "flex";
+          showToast(`QR Code Unlocked: ${r.name}`, "success");
+          openRestaurantModal(r.id);
+        }
+
+        /* ================================================================
+           DETAIL VIEW MODALS (DEAL / RESTAURANT)
+           ================================================================ */
+        function openDealModal(restaurantId, itemIndex) {
+          const restaurant = RESTAURANTS.find(r => r.id === parseInt(restaurantId));
+          if (!restaurant) return;
+          
+          const item = restaurant.menu[itemIndex];
+          if (!item) return;
+
+          const modal = document.getElementById("deal-detail-modal");
+          if (!modal) return;
+
+          const rating = getRestaurantRating(restaurant.id);
+          const origPrice = Math.round(item.price * 1.15);
+
+          modal.innerHTML = `
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header-banner">
+                  <span class="modal-banner-emoji">${item.emoji}</span>
+                  <button class="modal-close-btn" onclick="closeModal('deal-detail-modal')">&times;</button>
+                </div>
+                <div class="modal-body-content">
+                  <div class="modal-title-row">
+                    <h2 class="modal-main-title">${item.name}</h2>
+                    ${item.tag ? `<span class="badge-orange">${item.tag}</span>` : ""}
+                  </div>
+                  <p class="modal-restaurant-credit">By <strong>${restaurant.name}</strong> — ${restaurant.cuisine} Choice</p>
+                  
+                  <div class="modal-rating-strip">
+                    ${starsHTML(rating, "star-sm")}
+                    <span class="text-muted">(${restaurant.reviews.toLocaleString()} verified orders)</span>
+                  </div>
+
+                  <p class="modal-description">${restaurant.description || "Freshly prepared with authentic ingredients and delivered crisp to your doorstep."}</p>
+
+                  <div class="modal-spec-grid">
+                    <div class="spec-cell"><h5>Delivery</h5><p>${restaurant.deliveryTime} mins</p></div>
+                    <div class="spec-cell"><h5>Fee</h5><p>${formatPrice(restaurant.deliveryFee)}</p></div>
+                    <div class="spec-cell"><h5>Base City</h5><p>${restaurant.city}</p></div>
+                  </div>
+
+                  <div class="modal-action-footer">
+                    <div class="modal-price-block">
+                      <span class="price-now">${formatPrice(item.price)}</span>
+                      <span class="price-was">${formatPrice(origPrice)}</span>
+                    </div>
+                    <button class="btn-fr-primary" onclick="addToCart({id:${restaurant.id}, name:'${item.name.replace(/'/g, "\\'")}', price:${item.price}, emoji:'${item.emoji}', restaurant:'${restaurant.name.replace(/'/g, "\\'")}'}); closeModal('deal-detail-modal');">
+                      <i class="fa-solid fa-basket-shopping"></i> Add to Basket
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          openModal("deal-detail-modal");
+        }
+
+        function openRestaurantModal(restaurantId) {
+          const r = RESTAURANTS.find(res => res.id === parseInt(restaurantId));
+          if (!r) return;
+
+          const modal = document.getElementById("restaurant-detail-modal");
+          if (!modal) return;
+
+          const rating = getRestaurantRating(r.id);
+          
+          modal.innerHTML = `
+            <div class="modal-dialog large">
+              <div class="modal-content">
+                <div class="restaurant-profile-header">
+                  <span class="profile-emoji">${r.emoji}</span>
+                  <div class="profile-meta-block">
+                    <h2>${r.name}</h2>
+                    <p>${r.cuisine} Cuisine • ${r.city} • Range: ${r.priceRange}</p>
+                    <div>${starsHTML(rating, "star-sm")} (${r.reviews} reviews)</div>
+                  </div>
+                  <button class="modal-close-btn" onclick="closeModal('restaurant-detail-modal')">&times;</button>
+                </div>
+                <div class="modal-body-content">
+                  <div class="menu-list-section">
+                    <h3>Full Digital Menu</h3>
+                    <div class="menu-items-vertical-grid">
+                      ${r.menu.map((item, idx) => `
+                        <div class="vertical-menu-row">
+                          <div class="vmr-left">
+                            <span class="vmr-emoji">${item.emoji}</span>
+                            <div>
+                              <div class="vmr-title">${item.name} ${item.tag ? `<span class="badge-mini">${item.tag}</span>` : ""}</div>
+                              <div class="vmr-price">${formatPrice(item.price)}</div>
+                            </div>
+                          </div>
+                          <button class="btn-add-circle" onclick="addToCart({id:${r.id}, name:'${item.name.replace(/'/g, "\\'")}', price:${item.price}, emoji:'${item.emoji}', restaurant:'${r.name.replace(/'/g, "\\'")}'})">
+                            <i class="fa-solid fa-plus"></i>
+                          </button>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          openModal("restaurant-detail-modal");
+        }
+
+        /* ================================================================
+           CORE BASKET & CART SYSTEM
+           ================================================================ */
+        function addToCart(itemObj) {
+          if (state.cart.length > 0 && state.cart[0].restaurant !== itemObj.restaurant) {
+            if (!confirm(`Your cart already contains items from "${state.cart[0].restaurant}". Clear basket and start a new order with "${itemObj.restaurant}"?`)) {
+              return;
+            }
+            state.cart = [];
+          }
+
+          const existingItem = state.cart.find(item => item.name === itemObj.name);
+          if (existingItem) {
+            existingItem.qty++;
+          } else {
+            state.cart.push({
+              id: itemObj.id,
+              name: itemObj.name,
+              price: itemObj.price,
+              qty: 1,
+              emoji: itemObj.emoji,
+              restaurant: itemObj.restaurant
+            });
+          }
+
+          showToast(`Added ${itemObj.name} to basket!`, "cart");
+          updateCartUI();
+        }
+
+        function updateCartQty(itemName, delta) {
+          const item = state.cart.find(i => i.name === itemName);
+          if (!item) return;
+
+          item.qty += delta;
+          if (item.qty <= 0) {
+            state.cart = state.cart.filter(i => i.name !== itemName);
+            showToast(`${itemName} removed from basket.`, "info");
+          }
+          updateCartUI();
+        }
+
+        function updateCartUI() {
+          const itemsContainer = document.getElementById("cart-items-list");
+          const countBadge = document.getElementById("cart-count-badge");
+          const subtotalEl = document.getElementById("cart-subtotal");
+          const deliveryEl = document.getElementById("cart-delivery-fee");
+          const totalEl = document.getElementById("cart-grand-total");
+          const emptyState = document.getElementById("cart-empty-view");
+          const summaryState = document.getElementById("cart-summary-view");
+
+          if (!state.cart.length) {
+            if (countBadge) countBadge.textContent = "0";
+            if (emptyState) emptyState.style.display = "block";
+            if (summaryState) summaryState.style.display = "none";
+            return;
+          }
+
+          if (emptyState) emptyState.style.display = "none";
+          if (summaryState) summaryState.style.display = "block";
+
+          let totalItems = 0;
+          let subtotal = 0;
+          
+          itemsContainer.innerHTML = state.cart.map(item => {
+            totalItems += item.qty;
+            subtotal += item.price * item.qty;
+            return `
+              <div class="cart-item-row">
+                <div class="ci-details">
+                  <span class="ci-emoji">${item.emoji}</span>
+                  <div>
+                    <div class="ci-name">${item.name}</div>
+                    <div class="ci-sub">${formatPrice(item.price)} each</div>
+                  </div>
+                </div>
+                <div class="ci-actions">
+                  <button class="btn-qty-minus" onclick="updateCartQty('${item.name.replace(/'/g, "\\'")}', -1)"><i class="fa-solid fa-minus"></i></button>
+                  <span class="ci-qty">${item.qty}</span>
+                  <button class="btn-qty-plus" onclick="updateCartQty('${item.name.replace(/'/g, "\\'")}', 1)"><i class="fa-solid fa-plus"></i></button>
+                  <span class="ci-line-total">${formatPrice(item.price * item.qty)}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          if (countBadge) countBadge.textContent = totalItems;
+
+          const currentRest = RESTAURANTS.find(r => r.name === state.cart[0].restaurant);
+          const deliveryFee = state.orderMode === "delivery" && currentRest ? currentRest.deliveryFee : 0;
+          const grandTotal = subtotal + deliveryFee;
+
+          if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+          if (deliveryEl) deliveryEl.textContent = state.orderMode === "delivery" ? formatPrice(deliveryFee) : "Rs. 0 (Pickup)";
+          if (totalEl) totalEl.textContent = formatPrice(grandTotal);
+        }
+
+        function setOrderMode(mode) {
+          state.orderMode = mode;
+          document.getElementById("btn-mode-delivery")?.classList.toggle("active", mode === "delivery");
+          document.getElementById("btn-mode-pickup")?.classList.toggle("active", mode === "pickup");
+          updateCartUI();
+        }
+
+        /* ================================================================
+           CHECKOUT FLOW COMPONENT LOGIC
+           ================================================================ */
+        function openCheckoutWizard() {
+          if (!state.user) {
+            showToast("Please log in to continue to secure checkout.", "error");
+            openAuthModal();
+            return;
+          }
+          if (!state.cart.length) {
+            showToast("Your meal basket is currently empty.", "error");
+            return;
+          }
+          
+          state.checkoutStep = 1;
+          state.currentCheckoutRestaurant = RESTAURANTS.find(r => r.name === state.cart[0].restaurant);
+          
+          renderCheckoutStep();
+          openModal("checkout-wizard-modal");
+        }
+
+        function setCheckoutStep(stepNumber) {
+          state.checkoutStep = stepNumber;
+          renderCheckoutStep();
+        }
+
+        function renderCheckoutStep() {
+          const container = document.getElementById("checkout-wizard-body");
+          if (!container) return;
+
+          if (state.checkoutStep === 1) {
+            container.innerHTML = `
+              <div class="checkout-step-panel">
+                <h4><i class="fa-solid fa-location-dot" style="color:var(--orange);"></i> Fulfillment & Route Information</h4>
+                <div class="fr-form-group" style="margin-top:12px;">
+                  <label>Contact Phone Number *</label>
+                  <input type="text" id="co-phone" class="fr-form-input" value="${state.user.phone || ""}" placeholder="e.g., +923001234567">
+                </div>
+                <div class="fr-form-group">
+                  <label>Delivery Home Address / Flat Dropoff Point *</label>
+                  <textarea id="co-address" class="fr-form-input" rows="3" placeholder="Enter full street address, landmark profile, and floor details..."></textarea>
+                </div>
+                <div class="fr-form-group">
+                  <label>Special Preparation Instructions</label>
+                  <input type="text" id="co-notes" class="fr-form-input" placeholder="e.g., Make it extra spicy, no onions.">
+                </div>
+                <div class="wizard-buttons-row">
+                  <button class="btn-fr-secondary" onclick="closeModal('checkout-wizard-modal')">Cancel</button>
+                  <button class="btn-fr-primary" onclick="validateStepOne()">Proceed to Payment <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+              </div>
+            `;
+          } else if (state.checkoutStep === 2) {
+            let subtotal = state.cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            let delivery = state.orderMode === "delivery" ? state.currentCheckoutRestaurant.deliveryFee : 0;
+            
+            container.innerHTML = `
+              <div class="checkout-step-panel">
+                <h4><i class="fa-solid fa-credit-card" style="color:var(--orange);"></i> Select Your Secure Payment Method</h4>
+                <div class="payment-methods-stack">
+                  <div class="pay-option-card ${state.payMethod === "cod" ? "selected" : ""}" onclick="selectPaymentMethod('cod')">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <div><strong>Cash On Delivery (COD)</strong><p style="font-size:12px;color:var(--text-muted);">Pay with real cash on structural delivery transit arrival.</p></div>
+                  </div>
+                  <div class="pay-option-card ${state.payMethod === "card" ? "selected" : ""}" onclick="selectPaymentMethod('card')">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <div><strong>Credit / Debit Card</strong><p style="font-size:12px;color:var(--text-muted);">Secure global processing pipeline (Visa, Mastercard, PayPak).</p></div>
+                  </div>
+                </div>
+
+                <div class="order-bill-breakdown-box">
+                  <h5>Invoice Pricing Summary</h5>
+                  <div class="obb-row"><span>Basket Items Subtotal</span><strong>${formatPrice(subtotal)}</strong></div>
+                  <div class="obb-row"><span>Logistics Delivery Fee</span><strong>${formatPrice(delivery)}</strong></div>
+                  <hr>
+                  <div class="obb-row aggregate"><span>Total Payable</span><strong>${formatPrice(subtotal + delivery)}</strong></div>
+                </div>
+
+                <div class="wizard-buttons-row">
+                  <button class="btn-fr-secondary" onclick="setCheckoutStep(1)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                  <button class="btn-fr-primary" onclick="executeFinalizeOrder()">Authorize & Finalize Order <i class="fa-solid fa-circle-check"></i></button>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        function validateStepOne() {
+          const phone = document.getElementById("co-phone")?.value.trim();
+          const address = document.getElementById("co-address")?.value.trim();
+
+          if (!phone || !address) {
+            showToast("Please complete your delivery details to proceed.", "error");
+            return;
+          }
+          setCheckoutStep(2);
+        }
+
+        function selectPaymentMethod(methodKey) {
+          state.payMethod = methodKey;
+          renderCheckoutStep();
+        }
+
+        function executeFinalizeOrder() {
+          showToast("Processing request... Routing to local vendor node.", "info");
+
+          setTimeout(() => {
+            const orderId = "FR-" + Math.floor(1000 + Math.random() * 9000);
+            const calculatedSubtotal = state.cart.reduce((acc, c) => acc + (c.price * c.qty), 0);
+            const dFee = state.orderMode === "delivery" ? state.currentCheckoutRestaurant.deliveryFee : 0;
+            const itemsFormattedString = state.cart.map(i => `${i.name} × ${i.qty}`).join(", ");
+
+            const newPaymentRecord = {
+              id: orderId,
+              restaurant: state.currentCheckoutRestaurant.name,
+              items: itemsFormattedString,
+              date: new Date().toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" }),
+              amount: formatPrice(calculatedSubtotal + dFee),
+              method: state.payMethod === "cod" ? "COD" : "Card",
+              status: "paid"
+            };
+
+            const newRecentRecord = {
+              emoji: state.cart[0].emoji,
+              name: itemsFormattedString,
+              restaurant: state.currentCheckoutRestaurant.name,
+              date: new Date().toLocaleString("en-PK", { day: "numeric", month: "short", year: "numeric" }) + " · Just Now",
+              total: formatPrice(calculatedSubtotal + dFee),
+              status: "preparing"
+            };
+
+            MOCK_PAYMENTS.unshift(newPaymentRecord);
+            MOCK_RECENT.unshift(newRecentRecord);
+
+            state.cart = [];
+            updateCartUI();
+            closeModal("checkout-wizard-modal");
+            
+            showToast("Order placed successfully! Realtime tracking active.", "success");
+            launchLiveTrackingModule(newRecentRecord);
+          }, 1500);
+        }
+
+        /* ================================================================
+           LIVE REALTIME ORDER TRACKING SIMULATOR
+           ================================================================ */
+        function launchLiveTrackingModule(orderContext) {
+          state.trackingProgress = 10;
+          const trackerSection = document.getElementById("live-tracking-panel-section");
+          if (!trackerSection) return;
+
+          trackerSection.style.display = "block";
+          trackerSection.scrollIntoView({ behavior: "smooth", block: "center" });
+
+          document.getElementById("track-rest-name").textContent = orderContext.restaurant;
+          document.getElementById("track-items-summary").textContent = orderContext.name;
+          
+          if (state.trackingInterval) clearInterval(state.trackingInterval);
+
+          state.trackingInterval = setInterval(() => {
+            state.trackingProgress += 15;
+            if (state.trackingProgress >= 100) {
+              state.trackingProgress = 100;
+              clearInterval(state.trackingInterval);
+              document.getElementById("track-status-badge").textContent = "Delivered 😋";
+              document.getElementById("track-status-desc").textContent = "Rider arrived at your coordinates. Enjoy your hot meal!";
+              showToast("Your FoodRush order has been successfully delivered!", "success");
+            } else if (state.trackingProgress >= 70) {
+              document.getElementById("track-status-badge").textContent = "On The Way 🛵";
+              document.getElementById("track-status-desc").textContent = "Rider dispatched on route to your delivery location.";
+            } else if (state.trackingProgress >= 40) {
+              document.getElementById("track-status-badge").textContent = "Kitchen Preparing 🍳";
+              document.getElementById("track-status-desc").textContent = "Chef is cooking your premium ingredients to perfection.";
+            }
+
+            const progressBar = document.getElementById("track-progress-bar-fill");
+            if (progressBar) progressBar.style.width = state.trackingProgress + "%";
+          }, 4000);
+        }
+
+        /* ================================================================
+           SYSTEM FAVORITES (WISHLIST MANAGMENT)
+           ================================================================ */
+        function toggleFav(dealId, element) {
+          const index = state.favorites.indexOf(dealId);
+          const isActive = index > -1;
+
+          if (isActive) {
+            state.favorites.splice(index, 1);
+            if (element) {
+              element.classList.remove("active");
+              const icon = element.querySelector("i");
+              if (icon) icon.className = "fa-regular fa-heart";
+            }
+            showToast("Removed item from favorites.", "info");
+          } else {
+            state.favorites.push(dealId);
+            if (element) {
+              element.classList.add("active");
+              const icon = element.querySelector("i");
+              if (icon) icon.className = "fa-solid fa-heart";
+            }
+            showToast("Added item to favorites collection! ❤️", "success");
+          }
+          renderFavorites();
+        }
+
+        function renderFavorites() {
+          const container = document.getElementById("dash-favorites-grid");
+          if (!container) return;
+
+          if (!state.favorites.length) {
+            container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);"><p>No favorite items saved yet.</p></div>`;
+            return;
+          }
+
+          container.innerHTML = state.favorites.map(favId => {
+            const [restId, itemIdx] = favId.split("-").map(Number);
+            const restaurant = RESTAURANTS.find(r => r.id === restId);
+            if (!restaurant) return "";
+            const item = restaurant.menu[itemIdx];
+            if (!item) return "";
+
+            return `
+              <div class="dash-fav-item-card">
+                <span class="dfi-emoji">${item.emoji}</span>
+                <div class="dfi-body">
+                  <div class="dfi-title">${item.name}</div>
+                  <div class="dfi-vendor">${restaurant.name} • ${formatPrice(item.price)}</div>
+                </div>
+                <button class="btn-fav-remove" onclick="toggleFav('${favId}', null)" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+            `;
+          }).join("");
+        }
+
+        /* ================================================================
+           PERSONAL USER DASHBOARD RENDERERS
+           ================================================================ */
+        function renderRecentOrders() {
+          const target = document.getElementById("dash-recent-orders-list");
+          if (!target) return;
+
+          target.innerHTML = MOCK_RECENT.map(o => {
+            let stateColor = "var(--orange)";
+            if (o.status === "delivered") stateColor = "#22C55E";
+            if (o.status === "cancelled") stateColor = "#EF4444";
+
+            return `
+              <div class="dash-order-row">
+                <div class="dor-left">
+                  <span class="dor-emoji">${o.emoji}</span>
+                  <div>
+                    <div class="dor-title">${o.name}</div>
+                    <div class="dor-sub">${o.restaurant} • ${o.date}</div>
+                  </div>
+                </div>
+                <div class="dor-right">
+                  <div class="dor-price">${o.total}</div>
+                  <span class="status-badge" style="background:${stateColor}20; color:${stateColor}; font-size:11px; font-weight:700; padding:2px 8px; border-radius:12px; text-transform:uppercase;">${o.status}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        function renderPaymentsTable() {
+          const tbody = document.getElementById("dash-payments-tbody");
+          if (!tbody) return;
+
+          tbody.innerHTML = MOCK_PAYMENTS.map(p => `
+            <tr>
+              <td><code>${p.id}</code></td>
+              <td><strong>${p.restaurant}</strong></td>
+              <td style="max-width: 180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.items}</td>
+              <td>${p.date}</td>
+              <td><strong>${p.amount}</strong></td>
+              <td><span class="pay-method-badge" style="background:var(--border); padding:2px 6px; border-radius:4px;">${p.method}</span></td>
+              <td><span class="pill-status-${p.status}">${p.status.toUpperCase()}</span></td>
+            </tr>
+          `).join("");
+        }
+
+        function submitFeedbackReview() {
+          const inputVal = document.getElementById("dash-review-textarea")?.value.trim();
+          if (!inputVal) {
+            showToast("Please enter a few words before submitting.", "error");
+            return;
+          }
+          showToast("Thank you for your valuable feedback! review submitted.", "success");
+          if (document.getElementById("dash-review-textarea")) {
+            document.getElementById("dash-review-textarea").value = "";
+          }
+        }
+    </script>
+</body>
+</html>
